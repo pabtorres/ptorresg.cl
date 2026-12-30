@@ -1,0 +1,257 @@
+/* PacPotato: huerto de noche */
+:root {
+  --tierra: #1a120d;
+  --surco: #2a1c13;
+  --terron: #4a3323;
+  --hoja: #7cc24f;
+  --hoja-oscura: #2f5a27;
+  --crema: #f8ecd2;
+  --crema-tenue: #c9b698;
+  --agua: #5cc0f5;
+  --papa: #e0ab60;
+  --titular: ui-rounded, "Arial Rounded MT Bold", "Segoe UI Black", "Trebuchet MS", system-ui, sans-serif;
+  --texto: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --alto: 100vh;
+}
+@supports (height: 100dvh) { :root { --alto: 100dvh; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  background: var(--tierra);
+  color: var(--crema);
+  font: 16px/1.35 var(--texto);
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+:focus-visible { outline: 3px solid var(--agua); outline-offset: 3px; }
+#board:focus { outline: none; }
+
+/* ---------- Mesa de juego (vertical: teléfono) ---------- */
+.game {
+  height: var(--alto);
+  display: grid;
+  --ancho: min(100vw - 12px, (var(--alto) - 232px) * 28 / 31);
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto auto minmax(76px, 150px);
+  grid-template-areas:
+    "marcador marcador"
+    "tablero tablero"
+    "vidas botones"
+    "salto salto";
+  align-content: center;
+  gap: 8px 12px;
+  width: max(var(--ancho), min(100vw - 12px, 420px));
+  margin: 0 auto;
+  padding: max(6px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom));
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.marca { display: none; }
+.marcador { grid-area: marcador; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 6px; }
+.tablero {
+  grid-area: tablero;
+  justify-self: center;
+  position: relative;
+  width: var(--ancho);
+  aspect-ratio: 28 / 31;
+}
+.tablero canvas { display: block; width: 100% !important; height: 100% !important; }
+.vidas { grid-area: vidas; display: flex; align-items: center; gap: 2px; min-height: 44px; padding-left: 4px; }
+.vidas canvas { width: 36px; height: 36px; }
+.botones { grid-area: botones; display: flex; gap: 8px; }
+.salto { grid-area: salto; }
+
+.dato dt { color: var(--crema-tenue); font-size: 14px; }
+.dato dd { font: 900 22px/1.1 var(--titular); font-variant-numeric: tabular-nums; }
+.dato-puntaje dd { font-size: 30px; }
+
+/* Aviso bajo el chiquero (fila 17) */
+.aviso {
+  position: absolute;
+  left: 0; right: 0; top: 56.45%;
+  transform: translateY(-50%);
+  text-align: center;
+  font: 900 clamp(18px, 4.2vmin, 32px)/1 var(--titular);
+  color: var(--papa);
+  text-shadow: 0 0 6px var(--tierra), 0 0 6px var(--tierra), 0 2px 0 var(--tierra);
+  pointer-events: none;
+  animation: brote .35s cubic-bezier(.2, 1.5, .4, 1);
+}
+@keyframes brote { from { transform: translateY(-50%) scale(.6); opacity: 0; } }
+
+/* Botón de salto: un estanque que se llena */
+.salto {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border: 3px solid var(--terron);
+  border-radius: 20px;
+  background: var(--surco);
+}
+.salto-carga {
+  position: absolute;
+  inset: 0;
+  background: #1d5c86;
+  transform: scaleX(var(--carga, 1));
+  transform-origin: left;
+}
+.salto-texto { position: relative; display: grid; text-align: center; }
+.salto-texto strong { font: 900 24px/1.1 var(--titular); }
+.salto kbd { position: relative; }
+.salto.listo { border-color: var(--agua); }
+.salto.listo #jump-status { color: #c4eaff; }
+.salto:active { transform: translateY(2px); }
+
+.icono {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 12px;
+  background: var(--surco);
+}
+.icono svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.icono .tacha, .icono[aria-pressed="true"] .ondas { display: none; }
+.icono[aria-pressed="true"] .tacha { display: inline; }
+.icono[aria-pressed="true"] { color: var(--crema-tenue); }
+
+kbd {
+  display: inline-block;
+  min-width: 26px;
+  padding: 2px 7px;
+  border: 1px solid #6a4c36;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: var(--surco);
+  font: 700 14px/1.3 var(--texto);
+  text-align: center;
+}
+.solo-tacto, .tactil .solo-teclado { display: none !important; }
+.tactil .solo-tacto { display: flex !important; }
+
+/* ---------- Horizontal: tablero al centro, datos a los lados ---------- */
+@media (min-aspect-ratio: 11/10) {
+  .game {
+    --ancho: min(100vw - 372px, (var(--alto) - 20px) * 28 / 31);
+    width: auto;
+    grid-template-columns: minmax(0, 1fr) var(--ancho) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "marca tablero vidas"
+      "marcador tablero ."
+      "marcador tablero salto"
+      "marcador tablero botones";
+    align-content: center;
+    height: var(--alto);
+    gap: 14px 24px;
+    padding: 10px 12px;
+  }
+  .tablero { align-self: center; }
+  .marca { display: block; grid-area: marca; text-align: right; font: 900 clamp(20px, 2.4vw, 34px)/1 var(--titular); letter-spacing: -.02em; }
+  .marcador { flex-direction: column; justify-content: flex-start; gap: 14px; text-align: right; padding: 0; }
+  .dato dd { font-size: 28px; }
+  .dato-puntaje dd { font-size: clamp(32px, 3.6vw, 48px); }
+  .vidas { padding: 0; min-height: 40px; }
+  .salto { justify-self: start; width: min(100%, 250px); min-height: 84px; }
+  .tactil .salto { min-height: min(34vh, 170px); }
+}
+.marca span, .nombre span { color: var(--papa); }
+
+/* ---------- Capas ---------- */
+.capa {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 18px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  text-align: center;
+  background: rgba(26, 18, 13, .86);
+}
+.capa h2 { font: 900 clamp(36px, 7vmin, 60px)/1 var(--titular); letter-spacing: -.02em; }
+.capa p { color: var(--crema-tenue); font-size: 18px; }
+.acciones { display: grid; gap: 12px; justify-items: stretch; min-width: 230px; }
+.principal, .secundario { border: 0; border-radius: 16px; padding: 12px 28px; min-height: 48px; }
+.principal {
+  background: var(--hoja);
+  color: #14240c;
+  font: 900 24px/1.1 var(--titular);
+  box-shadow: 0 5px 0 var(--hoja-oscura);
+}
+.principal:hover { background: #90d463; }
+.principal:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--hoja-oscura); }
+.secundario { background: var(--surco); }
+.secundario:hover, .icono:hover { background: #3a281b; }
+.resultado { display: flex; gap: 32px; align-items: flex-end; justify-content: center; }
+.capa .nuevo-record { color: var(--papa); font: 900 22px/1 var(--titular); }
+#over-potato { width: 110px; height: 110px; }
+
+/* Portada */
+.capa-titulo { background: var(--tierra); gap: clamp(14px, 4vh, 40px); }
+.capa .nombre { font-size: clamp(52px, 13vmin, 104px); }
+.capa .lema { margin-top: 8px; font-size: clamp(16px, 2.6vmin, 20px); text-wrap: balance; }
+.elenco { width: min(100%, 420px); display: grid; gap: 2px; }
+.elenco li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  column-gap: 12px;
+  text-align: left;
+  border-bottom: 2px solid var(--surco);
+}
+.elenco canvas { width: 56px; height: 52px; grid-row: span 2; }
+.elenco b { font: 900 18px/1.1 var(--titular); align-self: end; }
+.elenco span { color: var(--crema-tenue); font-size: 14px; line-height: 1.25; align-self: start; }
+.arranque { display: grid; justify-items: center; gap: 18px; }
+.arranque .principal { font-size: 28px; padding: 14px 56px; }
+.controles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 22px; color: var(--crema-tenue); font-size: 15px; }
+.controles kbd { color: var(--crema); }
+.controles b { color: var(--crema); }
+
+/* Con ancho, los chanchos corren en fila sobre el huerto */
+@media (min-width: 780px) {
+  .elenco { width: min(100%, 1120px); grid-template-columns: repeat(6, 1fr); gap: 0; position: relative; }
+  .elenco li { display: flex; flex-direction: column; align-items: center; text-align: center; border: 0; padding: 0 8px; }
+  .elenco canvas { width: 108px; height: 100px; flex: none; }
+  .elenco b { align-self: center; margin-top: 18px; font-size: 20px; }
+  .elenco span { align-self: center; margin-top: 4px; font-size: 15px; }
+  .elenco::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 96px; height: 9px;
+    border-radius: 5px;
+    background: linear-gradient(var(--hoja) 0 3px, var(--terron) 3px);
+  }
+}
+/* Teléfono apaisado o ventana muy baja */
+@media (max-height: 520px) {
+  .capa { gap: 10px; }
+  .capa .nombre { font-size: 40px; }
+  .capa .lema { margin-top: 2px; }
+  #over-potato { width: 64px; height: 64px; }
+  .arranque { gap: 10px; }
+  .arranque .principal { padding: 10px 44px; font-size: 22px; }
+}
+@media (max-height: 520px) and (min-width: 780px) {
+  .elenco canvas { width: 70px; height: 65px; }
+  .elenco::before { top: 61px; }
+  .elenco b { margin-top: 12px; font-size: 16px; }
+  .elenco span { font-size: 13px; }
+}
+
+.solo-lector { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sin-js { position: fixed; inset: auto 0 0; padding: 16px; text-align: center; background: var(--surco); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

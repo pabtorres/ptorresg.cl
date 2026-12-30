@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a120d">
+<meta name="description" content="Una patata sedienta, cinco chanchos hambrientos y un salto por segundo.">
+<title>PacPotato</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='17' rx='12' ry='13' fill='%23d9a55b'/%3E%3Ccircle cx='12' cy='14' r='2' fill='%231a120d'/%3E%3Ccircle cx='20' cy='14' r='2' fill='%231a120d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main class="game" id="game">
+  <h1 class="marca">Pac<span>Potato</span></h1>
+
+  <dl class="marcador">
+    <div class="dato dato-puntaje"><dt>Puntaje</dt><dd id="hud-score">0</dd></div>
+    <div class="dato"><dt>Récord</dt><dd id="hud-best">0</dd></div>
+    <div class="dato"><dt>Nivel</dt><dd id="hud-level">1</dd></div>
+  </dl>
+
+  <div class="tablero" id="stage">
+    <canvas id="board" width="672" height="744" tabindex="-1" role="img"
+      aria-label="Laberinto: la patata toma agua mientras cinco chanchos la persiguen"></canvas>
+    <p class="aviso" id="banner" hidden></p>
+  </div>
+
+  <div class="vidas" id="hud-lives" role="img" aria-label="Vidas: 3"></div>
+
+  <button class="salto" id="btn-jump" type="button" aria-label="Saltar">
+    <span class="salto-carga" id="jump-fill"></span>
+    <span class="salto-texto">
+      <strong>Saltar</strong>
+      <span id="jump-status">¡Listo!</span>
+    </span>
+    <kbd class="solo-teclado">Espacio</kbd>
+  </button>
+
+  <div class="botones">
+    <button class="icono" id="btn-pause" type="button" aria-label="Pausa" title="Pausa (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+    </button>
+    <button class="icono js-mute" type="button" aria-label="Silenciar" aria-pressed="false" title="Sonido (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="ondas" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="tacha" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+  </div>
+</main>
+
+<section class="capa capa-titulo" id="ov-title" role="dialog" aria-modal="true" aria-labelledby="title-name">
+  <div class="titulo">
+    <h2 class="nombre" id="title-name">Pac<span>Potato</span></h2>
+    <p class="lema">Tómate toda el agua antes de que te hagan puré.</p>
+  </div>
+  <ul class="elenco" id="cast"></ul>
+  <div class="arranque">
+    <button class="principal" id="btn-play" type="button">Jugar</button>
+    <ul class="controles solo-teclado">
+      <li><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> o <kbd>WASD</kbd></span> Mover</li>
+      <li><kbd>Espacio</kbd> Saltar</li>
+      <li><kbd>P</kbd> Pausa</li>
+      <li><kbd>M</kbd> Sonido</li>
+    </ul>
+    <ul class="controles solo-tacto">
+      <li><b>Desliza</b> para moverte</li>
+      <li><b>Toca</b> para saltar</li>
+    </ul>
+  </div>
+</section>
+
+<section class="capa" id="ov-pause" role="dialog" aria-modal="true" aria-labelledby="pause-name" hidden>
+  <h2 id="pause-name">Pausa</h2>
+  <p>Los chanchos esperan. Con hambre.</p>
+  <div class="acciones">
+    <button class="principal" id="btn-resume" type="button">Seguir</button>
+    <button class="secundario" id="btn-restart" type="button">Empezar de nuevo</button>
+    <button class="secundario js-mute" id="pause-mute" type="button">Silenciar</button>
+  </div>
+</section>
+
+<section class="capa" id="ov-over" role="dialog" aria-modal="true" aria-labelledby="over-name" hidden>
+  <canvas id="over-potato" aria-hidden="true"></canvas>
+  <h2 id="over-name">Te hicieron puré</h2>
+  <dl class="resultado">
+    <div class="dato dato-puntaje"><dt>Puntaje</dt><dd id="over-score">0</dd></div>
+    <div class="dato"><dt>Récord</dt><dd id="over-best">0</dd></div>
+    <div class="dato"><dt>Nivel</dt><dd id="over-level">1</dd></div>
+  </dl>
+  <p class="nuevo-record" id="over-record" hidden>¡Nuevo récord!</p>
+  <div class="acciones">
+    <button class="principal" id="btn-again" type="button">Jugar otra vez</button>
+  </div>
+</section>
+
+<p class="solo-lector" id="live" role="status"></p>
+<noscript><p class="sin-js">PacPotato necesita JavaScript para jugar.</p></noscript>
+
+<script src="js/maze.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
